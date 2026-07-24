@@ -7,6 +7,7 @@ interface LeadPlayer {
 interface HeroProps {
   lastUpdated: string | null
   leadPlayer?: LeadPlayer | null
+  activeLabel: string // e.g. "DUPR Sudamérica" or "PPA Individual masculino"
 }
 
 function formatDate(iso: string): string {
@@ -18,7 +19,7 @@ function formatDate(iso: string): string {
   })
 }
 
-export default function Hero({ lastUpdated, leadPlayer }: HeroProps) {
+export default function Hero({ lastUpdated, leadPlayer, activeLabel }: HeroProps) {
   const dateText = lastUpdated ? formatDate(lastUpdated) : null
 
   return (
@@ -35,7 +36,7 @@ export default function Hero({ lastUpdated, leadPlayer }: HeroProps) {
             className="text-[#374151] text-lg md:text-xl mb-4 leading-relaxed"
             style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}
           >
-            El ranking DUPR de pickleball en Sudamérica está liderado por{' '}
+            El ranking {activeLabel} de pickleball está liderado por{' '}
             <strong className="text-[#0F1F00]">
               {leadPlayer.name} ({leadPlayer.countryName}, {leadPlayer.metricLabel})
             </strong>

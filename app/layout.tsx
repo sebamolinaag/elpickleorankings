@@ -19,7 +19,10 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://rankings.elpickleo.com'),
-  title: 'Rankings de pickleball – DUPR y PPA | El Pickleo',
+  title: {
+    default: 'Rankings de pickleball – DUPR y PPA | El Pickleo',
+    template: '%s | El Pickleo',
+  },
   description:
     'Los rankings actualizados de pickleball en español. Consulta el top de jugadores DUPR por continente y país, y el circuito profesional PPA. Actualización semanal.',
   keywords: [
@@ -31,18 +34,12 @@ export const metadata: Metadata = {
     'top pickleball espanol',
   ],
   openGraph: {
-    title: 'Rankings de pickleball – DUPR y PPA | El Pickleo',
-    description:
-      'Los rankings actualizados de pickleball en español. DUPR por continente y país. PPA Tour por categoría.',
-    url: 'https://rankings.elpickleo.com/',
     siteName: 'El Pickleo',
     locale: 'es_MX',
     type: 'website',
   },
   twitter: {
     card: 'summary',
-    title: 'Rankings de pickleball – DUPR y PPA | El Pickleo',
-    description: 'Los rankings de pickleball en español, actualizados cada semana.',
   },
   robots: {
     index: true,
@@ -53,9 +50,6 @@ export const metadata: Metadata = {
       'max-image-preview': 'large',
       'max-snippet': -1,
     },
-  },
-  alternates: {
-    canonical: 'https://rankings.elpickleo.com/',
   },
 }
 

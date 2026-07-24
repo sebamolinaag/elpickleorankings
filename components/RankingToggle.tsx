@@ -1,10 +1,13 @@
 'use client'
 
+import Link from 'next/link'
+import type { Route } from 'next'
+
 export type RankingType = 'dupr' | 'ppa'
 
 interface RankingToggleProps {
   value: RankingType
-  onChange: (v: RankingType) => void
+  hrefs: Record<RankingType, Route>
 }
 
 const OPTIONS: { value: RankingType; label: string; sub: string }[] = [
@@ -12,17 +15,17 @@ const OPTIONS: { value: RankingType; label: string; sub: string }[] = [
   { value: 'ppa', label: 'PPA Tour', sub: 'Circuito profesional' },
 ]
 
-export default function RankingToggle({ value, onChange }: RankingToggleProps) {
+export default function RankingToggle({ value, hrefs }: RankingToggleProps) {
   return (
     <div className="flex gap-3 flex-wrap">
       {OPTIONS.map((opt) => {
         const active = value === opt.value
         return (
-          <button
+          <Link
             key={opt.value}
-            onClick={() => onChange(opt.value)}
+            href={hrefs[opt.value]}
             className={[
-              'flex flex-col items-start px-5 py-3 rounded-[999px] border transition-colors text-left',
+              'flex flex-col items-start px-5 py-3 rounded-[999px] border transition-colors text-left no-underline',
               active
                 ? 'bg-[#C5F230] border-[#C5F230] text-[#0F1F00]'
                 : 'bg-transparent border-[#E5E7EB] text-[#0F1F00] hover:bg-[#F4F7E8]',
@@ -40,7 +43,7 @@ export default function RankingToggle({ value, onChange }: RankingToggleProps) {
             >
               {opt.sub}
             </span>
-          </button>
+          </Link>
         )
       })}
     </div>
