@@ -25,6 +25,14 @@ Fue una mudanza de una sola vía: el Mac se retira, no hay sincronización entre
 - Los `.ps1` llevan BOM UTF-8 a propósito: sin BOM, Windows PowerShell 5.1 los lee como ANSI y
   corrompe los acentos y la ñ del texto en español.
 
+**Cómo viaja el proyecto (decidido el 2026-08-19):** por **GitHub**, no por zip ni copia de carpeta.
+El repo es `https://github.com/elpickleonews/elpickleorankings` (público, es el mismo que despliega
+Vercel). En el PC: `git config --global core.autocrlf false` → `git clone` → `npm install`. Los
+secretos se rehidratan con `npx vercel link` + `npx vercel env pull .env.local`, nunca copiando el
+archivo a mano. `.gitattributes` fija los finales de línea (repo en LF, `.ps1` en CRLF al checkout).
+`.claude/settings.local.json` no viaja: el gitignore global del Mac lo excluye y Claude Code lo recrea.
+Como el repo es público, no van secretos, emails ni rutas personales en archivos trackeados.
+
 **Qué NO hay que migrar (verificado, no inventar trabajo alrededor de esto):**
 - **No hay scheduler local.** La actualización semanal la corre Vercel Cron (`vercel.json`,
   `0 7 * * 1`), del lado del servidor — sigue funcionando sola, independiente de la máquina.

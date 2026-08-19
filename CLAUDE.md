@@ -29,6 +29,7 @@ PowerShell (`head`, `grep`, `sed`, `awk`). Ver `MIGRACION-WINDOWS.md` en la raí
 
 ```
 /
+├── README.md                  ← quickstart público: clonar, env vars, correr, scripts
 ├── CLAUDE.md                  ← you are here
 ├── MIGRACION-WINDOWS.md       ← setup del PC paso a paso + checklist
 ├── .gitattributes             ← finales de línea: LF en el repo, CRLF al checkout de los .ps1
