@@ -18,6 +18,11 @@ This project uses the **WAT** framework to structure all AI-assisted work:
 
 Stack: Next.js 15 · Tailwind CSS 4 · TypeScript · Firecrawl · Vercel Blob · Vercel Cron Jobs
 
+**Plataforma de desarrollo: Windows + PowerShell 7 (`pwsh`).** Este proyecto se migró desde macOS
+en agosto de 2026. Los scripts operativos son `.ps1` en `/tools`. No propongas comandos de macOS
+(`pbcopy`, `osascript`, `open -a`, `brew`, rutas `/Users/...`) ni utilidades Unix ausentes en
+PowerShell (`head`, `grep`, `sed`, `awk`). Ver `MIGRACION-WINDOWS.md` en la raíz.
+
 ---
 
 ## Folder Structure
@@ -25,6 +30,11 @@ Stack: Next.js 15 · Tailwind CSS 4 · TypeScript · Firecrawl · Vercel Blob ·
 ```
 /
 ├── CLAUDE.md                  ← you are here
+├── MIGRACION-WINDOWS.md       ← setup del PC paso a paso + checklist
+├── .gitattributes             ← finales de línea: LF en el repo, CRLF al checkout de los .ps1
+├── .claude/
+│   ├── settings.local.json    ← permisos locales de Claude Code (no versionado, se recrea)
+│   └── memory-backup/         ← copia viajera de la memoria del proyecto + LEEME.md
 ├── app/                       ← Next.js App Router
 │   ├── layout.tsx             ← root layout, fonts, site-wide metadata, lang="es"
 │   ├── globals.css            ← Tailwind + CSS vars (colors, fonts)
@@ -60,7 +70,10 @@ Stack: Next.js 15 · Tailwind CSS 4 · TypeScript · Firecrawl · Vercel Blob ·
 │   ├── robots.txt             ← allows all AI crawlers
 │   └── llms.txt               ← LLM/AI discovery file
 ├── tools/
-│   └── manual-scrape.ts       ← CLI runner: npm run scrape
+│   ├── manual-scrape.ts       ← CLI runner multiplataforma: npm run scrape
+│   ├── scrape.ps1             ← ★ por defecto: verifica env → scrapea → verifica salida
+│   ├── trigger-cron.ps1       ← ★ por defecto: dispara el cron de producción
+│   └── _common.ps1            ← helpers .ps1 (raíz vía $PSScriptRoot, binarios vía PATH)
 ├── workflows/
 │   └── scrape-rankings.md     ← how to run the scraper manually
 ├── temp/
@@ -116,7 +129,11 @@ Claude Code is the Agent. At the start of every session:
 
 | Tool | Command | Purpose |
 |---|---|---|
-| manual-scrape.ts | `npm run scrape` | Run Firecrawl scraper, update `data/rankings.json` |
+| **scrape.ps1** ★ | `.\tools\scrape.ps1` | Verifica `.env.local` → corre el scraper → resume `data/rankings.json` |
+| **trigger-cron.ps1** ★ | `.\tools\trigger-cron.ps1` | Dispara `/api/cron/update-rankings` en producción (lee `CRON_SECRET` de `.env.local`) |
+| manual-scrape.ts | `npm run scrape` | Runner crudo del scraper. Multiplataforma; `scrape.ps1` lo envuelve |
+
+★ = camino por defecto en Windows. Los `.ps1` requieren PowerShell 7 (`pwsh`).
 
 ---
 
@@ -134,12 +151,20 @@ CRON_SECRET=           # any random string
 
 ## Running Locally
 
-```bash
+PowerShell 7 (`pwsh`), desde la raíz del proyecto:
+
+```powershell
 npm install
-cp .env.local.example .env.local
-# fill in FIRECRAWL_API_KEY in .env.local
-npm run dev      # starts dev server at http://localhost:3000
-npm run scrape   # runs scraper, writes data/rankings.json
+Copy-Item .env.local.example .env.local
+# completá FIRECRAWL_API_KEY en .env.local
+npm run dev          # dev server en http://localhost:3000
+.\tools\scrape.ps1   # verifica env, scrapea y resume data/rankings.json
+```
+
+Si Windows bloquea los `.ps1`, habilitalos una sola vez:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 ```
 
 ---
@@ -201,8 +226,27 @@ These are runtime constraints not obvious from code. Modifying them will break p
 
 ### Manual scrape (for testing fixes)
 Production manual trigger — only when authorized, consumes Firecrawl credits:
-```bash
-curl -H "Authorization: Bearer $CRON_SECRET" \
-  https://rankings.elpickleo.com/api/cron/update-rankings
+```powershell
+.\tools\trigger-cron.ps1
 ```
 Expected response: `{"ok":true,"lastUpdated":"...","continental_snapshots":24,"ppa":6}`
+
+El `curl -H "Authorization: Bearer $CRON_SECRET" ...` que aparecía acá era del Mac y **no
+funciona en Windows**: `$CRON_SECRET` nunca está exportado en el shell (vive en `.env.local`)
+y en Windows PowerShell 5.1 `curl` es un alias de `Invoke-WebRequest` que no acepta `-H`.
+
+### Plataforma (post-migración)
+- No hay scheduler local. La actualización semanal la corre **Vercel Cron** (`vercel.json`),
+  del lado del servidor — es independiente de la máquina y no requiere nada instalado en el PC.
+- Este proyecto **no usa servidores MCP**. Su entrada en `~/.claude.json` tiene `mcpServers: {}`.
+  Firecrawl se consume vía SDK con `FIRECRAWL_API_KEY`, no vía MCP.
+- La memoria del proyecto vive fuera del repo y el slug cambia de máquina — hay copia en
+  `.claude/memory-backup/`. Ver el `LEEME.md` ahí para restaurarla. Si actualizás una memoria
+  que valga la pena conservar entre máquinas, copiala también al backup y commiteala.
+- El traslado entre máquinas se hace por **GitHub** (`git clone` de
+  `elpickleonews/elpickleorankings`), no copiando carpetas. El repo es **público**: nada de
+  secretos, rutas personales ni emails en archivos trackeados.
+- `.env.local` no está en git. En una máquina nueva se rehidrata con
+  `npx vercel link` + `npx vercel env pull .env.local`, no copiando el archivo a mano.
+- `.gitattributes` fija los finales de línea. En una máquina Windows nueva, correr
+  `git config --global core.autocrlf false` **antes** de clonar.

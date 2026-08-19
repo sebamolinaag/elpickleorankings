@@ -1,0 +1,26 @@
+# Normalización de finales de línea.
+# El repo guarda todo en LF; el checkout adapta según el tipo de archivo.
+# Existe porque el proyecto se desarrolla en Windows y se creó en macOS (ver MIGRACION-WINDOWS.md).
+
+* text=auto eol=lf
+
+# Los scripts de PowerShell se entregan con CRLF: es lo que espera Windows
+# y evita rarezas en PowerShell 5.1 si alguno se ejecuta fuera de pwsh 7.
+*.ps1  text eol=crlf
+*.psm1 text eol=crlf
+*.cmd  text eol=crlf
+*.bat  text eol=crlf
+
+# Binarios: git no debe tocarlos ni intentar hacer diff de texto.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.ico  binary
+*.woff  binary
+*.woff2 binary
+*.pdf  binary
+
+# Ruido en los diffs de PR.
+package-lock.json linguist-generated=true -diff
