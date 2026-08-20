@@ -1,8 +1,7 @@
-export function countryFlag(iso2: string): string {
-  if (!iso2 || iso2.length !== 2) return '🏳️'
-  const offset = 0x1F1E6 - 'A'.charCodeAt(0)
-  return String.fromCodePoint(
-    iso2.toUpperCase().charCodeAt(0) + offset,
-    iso2.toUpperCase().charCodeAt(1) + offset,
-  )
+// CSS class from country-flag-icons (self-hosted SVG sprite, see app/layout.tsx).
+// Unicode emoji flags were dropped: Windows' system font doesn't render them
+// as flag glyphs on many configurations, showing bare letters instead.
+export function countryFlagClass(iso2: string): string {
+  if (!iso2 || iso2.length !== 2) return ''
+  return `flag:${iso2.toUpperCase()}`
 }

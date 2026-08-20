@@ -1,5 +1,5 @@
 import type { Player } from '@/lib/types'
-import { countryFlag } from '@/lib/flag'
+import { countryFlagClass } from '@/lib/flag'
 import TrendBadge from './TrendBadge'
 
 interface PodiumCardsProps {
@@ -41,7 +41,7 @@ export default function PodiumCards({ players, metricUnit = '' }: PodiumCardsPro
                 className="text-sm text-[#6B7280] mt-0.5"
                 style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}
               >
-                {countryFlag(player.country)} {player.countryName}
+                <span className={countryFlagClass(player.country)} /> {player.countryName}
               </p>
             </div>
             <div className="mt-1">

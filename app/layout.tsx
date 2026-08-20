@@ -4,6 +4,7 @@ import { GoogleAnalytics } from '@next/third-parties/google'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import './globals.css'
+import 'country-flag-icons/3x2/flags.css'
 
 const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],

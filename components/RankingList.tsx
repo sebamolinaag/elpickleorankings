@@ -1,5 +1,5 @@
 import type { Player } from '@/lib/types'
-import { countryFlag } from '@/lib/flag'
+import { countryFlagClass } from '@/lib/flag'
 import TrendBadge from './TrendBadge'
 
 interface RankingListProps {
@@ -35,7 +35,7 @@ export default function RankingList({ players, metricUnit = '' }: RankingListPro
               className="font-medium text-[15px] text-[#0F1F00] truncate"
               style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}
             >
-              {countryFlag(player.country)} {player.name}
+              <span className={countryFlagClass(player.country)} /> {player.name}
             </p>
             <p
               className="text-xs text-[#6B7280] mt-0.5"
