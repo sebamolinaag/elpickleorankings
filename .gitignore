@@ -38,3 +38,6 @@ next-env.d.ts
 /temp/resources/*
 !/temp/outputs/.gitkeep
 !/temp/resources/.gitkeep
+
+.vercel
+.env*

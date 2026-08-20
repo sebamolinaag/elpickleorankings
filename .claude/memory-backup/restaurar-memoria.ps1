@@ -31,20 +31,37 @@ $ErrorActionPreference = 'Stop'
 $source = $PSScriptRoot
 $projectsRoot = Join-Path $env:USERPROFILE '.claude\projects'
 
+# La raíz del proyecto es dos niveles arriba de esta carpeta (memory-backup -> .claude -> raíz).
+# El nombre de carpeta del proyecto puede variar de una máquina a otra (p. ej. "elpickleorankings"
+# en vez de "Pickleball-Rankings" si se clonó con otro nombre) — no lo hardcodeamos.
+$projectRoot = Split-Path -Parent (Split-Path -Parent $source)
+$projectLeafName = Split-Path -Leaf $projectRoot
+
 # --- Localizar el directorio de proyecto -----------------------------------
 if (-not $TargetDir) {
     if (-not (Test-Path -LiteralPath $projectsRoot)) {
         throw "No existe $projectsRoot. Abrí Claude Code al menos una vez antes de restaurar."
     }
 
-    $candidates = @(
-        Get-ChildItem -LiteralPath $projectsRoot -Directory |
-            Where-Object { $_.Name -like '*Pickleball-Rankings*' }
-    )
+    # Slug exacto que usa Claude Code: la ruta absoluta con ':' fuera y separadores → '-'.
+    $expectedSlug = ($projectRoot -replace ':', '') -replace '[\\/]', '-'
+    $exactMatch = Join-Path $projectsRoot $expectedSlug
+
+    if (Test-Path -LiteralPath $exactMatch) {
+        $candidates = @(Get-Item -LiteralPath $exactMatch)
+    }
+    else {
+        # Fallback: cualquier carpeta que contenga el nombre de esta carpeta de proyecto.
+        $candidates = @(
+            Get-ChildItem -LiteralPath $projectsRoot -Directory |
+                Where-Object { $_.Name -like "*$projectLeafName*" }
+        )
+    }
 
     if ($candidates.Count -eq 0) {
         throw @"
 No se encontró ningún directorio de este proyecto en $projectsRoot.
+Se buscó "$expectedSlug" y variantes con "$projectLeafName" en el nombre.
 Abrí Claude Code dentro de la carpeta del proyecto una vez (comando: claude), cerralo,
 y volvé a correr este script. O pasá la ruta a mano con -TargetDir.
 "@
