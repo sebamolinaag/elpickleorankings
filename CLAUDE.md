@@ -245,8 +245,9 @@ y en Windows PowerShell 5.1 `curl` es un alias de `Invoke-WebRequest` que no ace
   `.claude/memory-backup/`. Ver el `LEEME.md` ahí para restaurarla. Si actualizás una memoria
   que valga la pena conservar entre máquinas, copiala también al backup y commiteala.
 - El traslado entre máquinas se hace por **GitHub** (`git clone` de
-  `elpickleonews/elpickleorankings`), no copiando carpetas. El repo es **público**: nada de
-  secretos, rutas personales ni emails en archivos trackeados.
+  `elpickleonews/elpickleorankings`), no copiando carpetas. El repo es **privado** (desde
+  2026-08-19); aun así, seguí sin commitear secretos, rutas personales ni emails en archivos
+  trackeados.
 - `.env.local` no está en git. En una máquina nueva se rehidrata con
   `npx vercel link` + `npx vercel env pull .env.local`, no copiando el archivo a mano.
 - `.gitattributes` fija los finales de línea. En una máquina Windows nueva, correr
